@@ -1,4 +1,4 @@
-> Mirrored from [`README.md`](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/README.md) (content sha256 `ee5a1d7749e4`) by `scripts/Sync-Wiki.ps1`. **Edit the source, not this page** -- the next sync overwrites it.
+> Mirrored from [`README.md`](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/README.md) (content sha256 `61615c6b921d`) by `scripts/Sync-Wiki.ps1`. **Edit the source, not this page** -- the next sync overwrites it.
 
 # BachelorPad+
 
@@ -55,10 +55,12 @@ The installer is conservative: it will not silently overwrite an existing reposi
 ./scripts/Invoke-LocalCI.ps1     # format, check, clippy, test
 ```
 
-This project has **hosted CI** on GitHub Actions ([ADR-0082](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0082.md)),
-scoped to pull requests and `main`. `scripts/Invoke-LocalCI.ps1` remains the
-authoritative gate and runs from `pre-commit` and `pre-push`. See
-[docs/governance/LOCAL_CI.md](Local-CI) and ADR-0016.
+This project's gate is **hosted CI** on GitHub Actions, which runs
+`scripts/Invoke-LocalCI.ps1` on Windows and Ubuntu for every push and pull request
+([ADR-0091](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0091.md)). Run the script yourself for a quick
+answer before pushing, or as the fallback if GitHub is unavailable; `pre-commit`
+and `pre-push` run its quick mode. See
+[docs/governance/LOCAL_CI.md](Local-CI).
 
 ```powershell
 cargo run --release            # the app
@@ -237,7 +239,7 @@ lesson told in two places is a lesson corrected in one.
 - `--line=427 server.log` opens the file already at the line.
 
 Every one of these went stale the same way before the record caught up:
-a fix landing without the record moving. See [CLAUDE.md](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/CLAUDE.md) for
+a fix landing without the record moving. See [CLAUDE.md](Agents) for
 which file owns which kind of fact.
 
 ## Governance hierarchy

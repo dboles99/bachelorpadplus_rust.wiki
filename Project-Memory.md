@@ -31,7 +31,7 @@ was asked for:
 - **item 9's "memory mapping"** was declined with measurements rather than
   built ([ADR-0027](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0027.md)).
 
-[CLAUDE.md](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/CLAUDE.md) is the entry point for working here.
+[CLAUDE.md](Agents) is the entry point for working here.
 
 ## Identity
 

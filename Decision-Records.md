@@ -2,7 +2,7 @@
 
 > Derived from `docs/decisions/ADR-*.md` by `scripts/Sync-Wiki.ps1`. Each row links to the record, which holds the reasoning. Lessons learned across them live in [Decision-Register-and-Lessons](Decision-Register-and-Lessons).
 
-67 records.
+68 records.
 
 | Record | Decision | Status |
 | --- | --- | --- |
@@ -73,3 +73,4 @@
 | [ADR-0088](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0088.md) | Local Embedding Provider via Candle | Accepted |
 | [ADR-0089](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0089.md) | The Countdown Counts To The Release | Accepted |
 | [ADR-0090](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0090.md) | No Installer | Accepted |
+| [ADR-0091](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0091.md) | Hosted CI Is The Gate; The Local Gate Is The Fallback | Accepted |
