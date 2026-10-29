@@ -1,0 +1,263 @@
+> Mirrored from [`README.md`](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/README.md) (content sha256 `082c9f65f340`) by `scripts/Sync-Wiki.ps1`. **Edit the source, not this page** -- the next sync overwrites it.
+
+# BachelorPad+
+
+[![Release](https://img.shields.io/github/v/release/dboles99/bachelorpadplus_rust?style=flat-square)](https://github.com/dboles99/bachelorpadplus_rust/releases)
+[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL-3.0-only-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![CI](https://github.com/dboles99/bachelorpadplus_rust/actions/workflows/ci.yml/badge.svg)](https://github.com/dboles99/bachelorpadplus_rust/actions)
+
+**BachelorPad+** is a Rust-native semantic text-processing appliance for **Windows 10, Windows 11, and Linux**.
+
+It begins as a fast Notepad-like editor and progressively adds:
+
+- semantic filenames using `Title_DDMMMYYYY.ext`
+- full-path and last-save visibility
+- rope-based editing and huge-file / memory-mapped modes
+- Markdown, YAML, JSON, JSONL/NDJSON, TOML, CSV/TSV, XML and source-code awareness
+- semantic organization, related notes, duplicate detection and hybrid search
+- Jupyter-compatible notebook behavior and mixed-language execution
+- clipboard history and format-aware paste operations
+- Light, Dark, Organic and Green themes
+- strong local security, encrypted `.bpadx` notes, secure recovery, privacy profiles and secret scanning
+- Windows/Linux default-editor integration
+- original retro-futurist "text appliance" branding
+
+The product philosophy is:
+
+> **Notepad when you want it. More when you need it.**
+
+## Install the repository scaffold
+
+1. Put the release ZIP and `Install-BachelorPadPlusRepo.ps1` in your Windows Downloads folder.
+2. Open PowerShell 7.
+3. Run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\Install-BachelorPadPlusRepo.ps1
+```
+
+Default destination:
+
+```text
+G:\dev2\bachelorpadplus_rust
+```
+
+The installer is conservative: it will not silently overwrite an existing repository. It creates a timestamped backup if you explicitly use `-BackupExisting`.
+
+## Development
+
+```powershell
+./scripts/Install-GitHooks.ps1   # once per clone
+./scripts/Invoke-LocalCI.ps1     # format, check, clippy, test
+```
+
+This project has **hosted CI** on GitHub Actions ([ADR-0082](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0082.md)),
+scoped to pull requests and `main`. `scripts/Invoke-LocalCI.ps1` remains the
+authoritative gate and runs from `pre-commit` and `pre-push`. See
+[docs/governance/LOCAL_CI.md](Local-CI) and ADR-0016.
+
+```powershell
+cargo run --release            # the app
+cargo run --release -- --help  # every flag it accepts
+./scripts/Measure-Startup.ps1  # startup and idle memory vs specs.md §22
+./scripts/New-Release.ps1 -Linux       # archives for both targets, with checksums
+```
+
+`New-Release.ps1` stages the binary with both licence texts and a `BUILD.txt`
+naming the commit, archives it (`.zip` and bare `.exe` for Windows, `.tar.gz` and
+`.zip` for Linux, built inside WSL so the executable bit and the `bpad` symlink
+survive), and writes a `SHA256SUMS.txt` that `sha256sum -c` reads. **The
+archives are unsigned and the script says so on every run** — signing is
+deferred and self-signing refused, for the reason in [ADR-0055](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0055.md).
+
+## Release Notes
+
+**v1.1.1 — 2026-10-29**
+
+First public release. Download from [GitHub Releases](https://github.com/dboles99/bachelorpadplus_rust/releases/tag/v1.1.1):
+- `bachelorpadplus-1.1.1-windows-x86_64.exe` — Windows executable
+- `bachelorpadplus-1.1.1-windows-x86_64.zip` — Windows portable ZIP
+- `bachelorpadplus-1.1.1-linux-x86_64.tar.gz` — Linux tar.gz
+- `bachelorpadplus-1.1.1-linux-x86_64.zip` — Linux ZIP
+- `SHA256SUMS.txt` — Checksums for all artifacts
+
+All artifacts are **unsigned** ([ADR-0055](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0055.md)). Windows users will see "Windows protected your PC" — click **"More info" → "Run anyway"**.
+
+Licensed under [GPL-3.0-only](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/LICENSE) ([ADR-0081](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0081.md)).
+
+## Current state (2026-10-29)
+
+**25 crates, 2,018 tests, green on Windows and Linux.** **Every menu row either does something or is a readout** ([ADR-0048](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0048.md)) — nothing anywhere says "not implemented yet" any more. The app opens, edits and
+saves atomically, and does rather more than that:
+
+| Area | What works |
+| --- | --- |
+| Editing | Tabs, four themes plus Follow System, zoom, indentation (tabs or soft tabs, 2/4/8), honest save state, atomic save, undo/cut/copy/paste, sort / deduplicate / reverse / trim lines, duplicate and move lines, **go to line in either surface** |
+| Storage | A rope buffer holds every document; whole-document operations are one undo step |
+| Safety | Unsaved-changes prompts, external-change detection, crash recovery journal — encrypted and recovered at unlock for encrypted documents ([ADR-0022](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0022.md)) |
+| Releases | `scripts/New-Release.ps1 -Linux` produces a `.zip` and a `.tar.gz` carrying the binary, both licences, a `bpad` short spelling and a `BUILD.txt` naming the commit, plus a `SHA256SUMS.txt`. **Unsigned** — Windows users will see "Windows protected your PC": click **"More info" → "Run anyway"** ([ADR-0055](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0055.md)) |
+| Command line | `bachelorpad notes.txt` opens files; `--line=427 server.log` opens one already scrolled to the line, highlighted, in either editor surface; `--help` lists all thirteen flags and `--version` names the product, its version and its licence ([ADR-0054](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0054.md)). A mistyped flag, a flag missing its value and a switch given one are each reported at startup rather than discarded |
+| Files | Open/Save/Save As/Save All/Save a Copy/Reload, recent files, tab context menu, command-line file opening. A document is classified by size before it is read (ADR-0027): ordinary opens as ever, large opens with the size in the status bar, and a **huge one opens too** — read from disk as you scroll, in the custom surface whichever flag you started with (ADR-0030). A 192 MiB log costs 0.8 MiB more than a small note. UTF-8, UTF-8 with BOM and **UTF-16 LE/BE** all load and save; a truncated or malformed UTF-16 file is refused by name rather than repaired with replacement characters |
+| Search | Find and replace with case-sensitive, whole-word and regex toggles, changes shown before they are applied, recursive cross-file search. **Find works in a document too large to hold too** ([ADR-0042](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0042.md)): the find bar scans it from disk a window at a time, says `searching 62%` rather than claiming a total it cannot know, then jumps to the hit and highlights it. Measured on a 213.5 MiB log — `1 of 1` at line 4,800,001, and `1 of 500+` when a query matches more than the cap |
+| Data | JSON / JSONL / TOML / **YAML** validate, format, minify, convert; RFC 4180 CSV/TSV shape report, conversion to JSON and JSON Lines, column types. YAML refuses deep nesting, alias bombs and duplicate keys in words that say what to do ([ADR-0023](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0023.md)) |
+| Semantic | Title, keywords, summary and outline extracted from the document; document statistics; date and time insertion |
+| Clipboard | History with kind detection, paste from history, format-aware paste transformations |
+| Metadata | A SQLite store with migrations, written to on every save ([ADR-0019](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0019.md)) |
+| Organize | Related Notes, a collapsible panel of documents sharing tags with the active one; Duplicate Detection, automatic at save and on-demand ([ADR-0037](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0037.md)) |
+| Research | Research Report, reading `bp-storage` into dominant themes, stale clusters, under-connected documents and consolidation candidates ([ADR-0041](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0041.md)) — each insight now **naming the documents it is drawn from**, and closing with a section that states every threshold it applied and every number it applied them over, including the truncation it used to leave silent ([ADR-0046](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0046.md)). Plus four rows that read the document in front of you: **Citation Metadata**, **Find Identifiers** — every DOI and arXiv id with its `line:column` and the address it points to, nothing resolved — **Check Bibliography** ([ADR-0044](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0044.md)) and **Open Questions**, every question the document asks, at the line it begins on. And **What the Store Holds**, which says what the store has recorded about you and that it never holds the text of a document |
+| Tools | **Document Inspector** (what is in the document), **Security Inspector** (the policy in force on all seven axes — the Security menu shows three), **File Analysis** (the file, which is a different object from the document) and **Configuration**, which is read-only and says so ([ADR-0048](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0048.md)) |
+| Notebook | **Open an `.ipynb` *or a `.md` with fenced code blocks* and the Run menu lists what can run** ([ADR-0045](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0045.md) reads a Markdown file as a notebook, so consent and the prose-cell refusal carry over untouched); **Notebook ▸ Cell Outline** maps the whole document, prose included, and clicking a row goes to it; choosing one runs it as a fresh subprocess and shows `stdout`, `stderr`, the exit code and the duration in a panel, with a Stop that keeps what the cell had already printed ([ADR-0043](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0043.md)). Aimed at a literate document — a runbook whose examples are verified rather than asserted — because that is the use ADR-0038's no-persistent-session model actually fits. There is no cell-sequence view, deliberately |
+| Encryption | `.bpadx` documents — Security ▸ Encrypt Document, unlock on open, and saves stay encrypted. Argon2id, XChaCha20-Poly1305 or AES-256-GCM, chunked with position authenticated ([ADR-0021](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0021.md)) |
+| Security | Per-document profiles (Standard / Private / Confidential / Maximum) governing the recovery journal, clipboard history and metadata store ([ADR-0020](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0020.md)) |
+| Security (phase 16) | Privacy Mode, a session override that can only tighten; Scan for Secrets, which reports where a credential is and never what it is; Redact Found Secrets, as an undoable edit with a consent step; Inspect Metadata; Hash Document; Verify Signature; Sign Document, whose key is sealed in a `.bpadx` envelope under a passphrase rather than protected by file permissions Windows cannot narrow ([ADR-0031](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0031.md)); Security History, which every row above it writes into (ADR-0024) |
+
+Startup, with the software renderer ([ADR-0017](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0017.md)):
+**35.7 ms to window, 21.9 MB idle**, against targets of 150 ms and 50 MB.
+Idle memory rose ~2.7 MB this session; `std-widgets` is imported now, for the
+one thing that reports the desktop's light/dark preference.
+
+Configuration precedence: command line, environment (`BACHELORPAD_*`), a TOML
+file (`%APPDATA%\bachelorpad\config.toml`, or `$XDG_CONFIG_HOME` on Linux),
+then defaults. Broken config warns and falls back; it never stops the editor
+starting.
+
+**`bachelorpad --help` lists every flag**, which is why this paragraph no
+longer does ([ADR-0054](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0054.md)). A flag this product does
+not accept is now reported rather than dropped -- `--font_size=20` says so
+instead of doing nothing.
+
+
+### Known gaps
+
+Things that do not work, with the reason. Where the reason is "Slint
+1.17.1", it was checked in the toolkit's source rather than assumed — the
+citation is in `project/WORK_QUEUE.md`, and the point of it is that nobody
+should spend an afternoon on these before checking the version changed.
+
+- **Input-method composition does not work in the default editor surface**,
+  and cannot on this Slint.** `FocusScope` rejects `UpdateComposition` and
+  `CommitComposition` in both its handlers and exposes no callback for either;
+  `TextInput` is the only item in the toolkit that consumes them. A startup
+  notice is shown to warn users of this limitation.
+  CJK entry does not work at all, so the default stays `TextInput`. **This was
+  the second of two parity conditions, and it is now a blocker rather than a
+  task** -- see `project/WORK_QUEUE.md`.
+
+- **Drag and drop to open does not work, and cannot yet.** specs §4 wants it.
+  On Slint 1.17.1 the winit backend has no file-drop plumbing and
+  `DataTransfer` carries only plain text or an image, so there is no channel a
+  dropped file's path could arrive through. Blocked on Slint, not on effort.
+
+- **The `--editor-view` flag is retired; the custom editor surface is now
+  the default** ([ADR-0080](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0080.md)). Thirteen menu rows
+  stopped being greyed once the caret was found to be readable. CJK input
+  composition is the one capability still unavailable; a startup notice warns
+  users.
+  says: `cursor-position-byte-offset`, an `out` property in Slint's own
+  `builtins.slint`, confirmed by compiling. Duplicate and move line, the five
+  date and time stamps and the five Markdown constructs are live in the build
+  a user runs. The lesson is in [DECISIONS.md](Decision-Register-and-Lessons) — *a constraint
+  blamed on a dependency deserves the same scepticism as one blamed on the
+  record, and it is cheaper to check.*
+
+- **No crate is unreachable.** This list was three crates long four sessions
+  ago and is now empty: `bp-notebook` and `bp-execution` left it under
+  [ADR-0043](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0043.md), `bp-research` under
+  [ADR-0044](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0044.md). Kept as a heading because the count
+  is worth being able to check rather than remember.
+- **A plaintext document under Private or Confidential gets no crash
+  recovery.** The journal for those profiles is sealed with the document's
+  own passphrase ([ADR-0022](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0022.md)), so a document
+  that is not encrypted has no key to use. The status bar says what fixes
+  it: encrypt the document.
+
+- **Recovery for an encrypted document is invisible until you open it.** Its
+  journal is filed under a digest of its path and can only be read once you
+  have unlocked the document, so nothing prompts at startup — deliberately.
+
+- **Used in anger four times, and it paid every time.** The first pass found a
+  menu bar where twelve of fourteen menus swallowed clicks, and Save As
+  defaulting to the process working directory -- which wrote real documents
+  into a git checkout. The second, on 2026-08-20, found a tab drawn as a single
+  glyph while every column in `bp-editor` was computed as though it reached the
+  next tab stop, so the caret on any tab-bearing line sat where the character
+  was not. The third, on 2026-08-21, found typing a query into Find edited the
+  document. The fourth, later the same day, found the worst of the four:
+  `Security ▸ Sign Document`'s passphrase typed itself into the document in
+  plain text. All four are fixed -- the last two, and the crash-recovery
+  defect found alongside the third, are below in "Recently closed".
+
+  **All four lived in the same seam, and it is the one a test in this
+  repository cannot see: what a toolkit does with what it is handed.**
+  1,754 tests did not find the third -- `AppState::find` was correct
+  throughout, and every test of it passed. 1,812 did not find the fourth
+  either: `PassphraseBar`, its `focus-input()` and the Rust call site that
+  invokes it are each correct on their own, and the defect was entirely in
+  who took the caret back afterwards, and when.
+
+  Still unclicked, in the order they now matter: **File ▸ Set as Default
+  Editor**, the one row that changes state outside this application, which
+  wants a person's explicit go-ahead rather than a script's click; and
+  drag-to-select in the default `TextInput` surface, which uses Slint's own
+  selection rather than this codebase's. The wheel, a window resize, reading
+  an enormous document, drag-to-select under `--editor-view` and the caret's
+  goal column are all checked and clean; signing one is now reachable, since
+  the passphrase bar takes the caret.
+  [NEXT_SESSION.md](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/project/NEXT_SESSION.md) has the checklist and a four-line
+  recipe for a 192 MiB fixture.
+
+### Recently closed
+
+What has closed since the record last moved, newest first. **The
+lesson from each is in [DECISIONS.md](Decision-Register-and-Lessons)**, which is the one
+home for a lesson -- this list is deliberately just the facts, because a
+lesson told in two places is a lesson corrected in one.
+
+- A test suite that got flakier the more it was run: temp paths a recycled process id could reuse.
+- A clipped menu label, found by driving the window; every one it hit was a greyed row's reason.
+- Driving the window is a script now, not plumbing re-derived every session.
+- Every menu row now works or is a readout; a 38-row backlog was mostly finished work nobody had pruned.
+- A doc comment promised something the code had never done.
+- `bp-notebook` and `bp-execution` are reachable.
+- Find did not scroll to its match.
+- Research mode, and the last unreachable crate.
+- A huge document had no keyboard shortcuts at all, and nobody had noticed.
+- Find works in a document the rope does not hold.
+- A signing passphrase no longer types itself into the document.
+- Find no longer edits the document while you type the query.
+- A 2 GB file opens, and costs 0.8 MiB.
+- Signing works, and the key is sealed rather than protected.
+- Somebody has now typed into the custom editor view, and it works.
+- Word wrap now works in the custom editor surface.
+- The command line answers `--help` and `--version`, and reports a typo.
+- `--line=427 server.log` opens the file already at the line.
+
+Every one of these went stale the same way before the record caught up:
+a fix landing without the record moving. See [CLAUDE.md](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/CLAUDE.md) for
+which file owns which kind of fact.
+
+## Governance hierarchy
+
+Where logical and useful, work follows:
+
+```text
+project
+  -> task
+    -> step
+      -> prompts/rosettas
+        -> artifacts
+          -> metadata
+            -> database
+              -> note
+```
+
+See `docs/governance/WORK_MODEL.md`.
+
+## Licence
+
+Licensed under [GPL-3.0-only](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/LICENSE). The licence was changed from the
+original `MIT OR Apache-2.0` claim on 2026-10-29 because Slint is distributed
+under `GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-3.0`,
+and a work statically linking GPL-3.0-only code cannot be distributed under
+MIT ([ADR-0081](https://github.com/dboles99/bachelorpadplus_rust/blob/feat/phase-01-foundation-ui/docs/decisions/ADR-0081.md)).

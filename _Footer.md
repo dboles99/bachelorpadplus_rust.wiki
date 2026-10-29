@@ -1,0 +1,1 @@
+Generated from [dboles99/bachelorpadplus_rust@feat/phase-01-foundation-ui](https://github.com/dboles99/bachelorpadplus_rust/tree/feat/phase-01-foundation-ui) by `scripts/Sync-Wiki.ps1`. Licence: GPL-3.0-only.
