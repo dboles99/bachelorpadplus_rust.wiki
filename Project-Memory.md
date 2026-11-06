@@ -36,7 +36,7 @@ was asked for:
 ## Identity
 
 Project: **BachelorPad+**
-Repository folder target: `G:\dev2\bachelorpadplus_rust`
+Repository folder target: `bachelorpadplus_rust`
 Language: Rust
 Primary target OS: Windows 10, Windows 11, Linux
 

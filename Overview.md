@@ -43,7 +43,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 Default destination:
 
 ```text
-G:\dev2\bachelorpadplus_rust
+bachelorpadplus_rust
 ```
 
 The installer is conservative: it will not silently overwrite an existing repository. It creates a timestamped backup if you explicitly use `-BackupExisting`.
